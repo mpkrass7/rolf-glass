@@ -1,0 +1,21 @@
+# Cloudflare Worker that powers the public glass finder.
+# Deploy: npx wrangler deploy   |   Secret: npx wrangler secret put ANTHROPIC_API_KEY
+name = "rolf-glass-recommender"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers AI, used to embed the visitor's "tell us about you" text.
+[ai]
+binding = "AI"
+
+[vars]
+# Browsers on these sites may call the API. Everyone else gets a CORS error.
+ALLOWED_ORIGINS = "https://mpkrass7.github.io,http://localhost:5173"
+CLAUDE_MODEL = "claude-opus-5-5"
+
+# Per-visitor limit so a public URL can't run up the Claude bill.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 6, period = 60 }

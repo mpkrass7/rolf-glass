@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Scraped data (re-create with: uv run python -m rolf_glass.scrape)
+/data/
+.claude/settings.local.json
+
+# Personal notes
+marshall_vision.md
+
+# Worker
+worker/node_modules/
+worker/.wrangler/
+worker/.dev.vars

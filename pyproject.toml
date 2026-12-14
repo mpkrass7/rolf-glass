@@ -1,0 +1,33 @@
+[project]
+name = "rolf-glass"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "mpkrass7", email = "mpkrass@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "databricks-openai>=0.17.1",
+    "databricks-sdk>=0.176.0",
+    "fastapi>=0.167.0",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "openai>=3.66.0",
+    "pydantic>=2.14.4",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+export = [
+    "fastembed>=0.9.1",
+]
