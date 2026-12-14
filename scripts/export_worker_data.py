@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from fastembed import TextEmbedding
 
-from rolf_glass.catalog import load_glasses
+from rolf_glass.catalog import Glass, load_glasses
 from rolf_glass.recommender import SYSTEM_PROMPT
 
 MODEL = "BAAI/bge-base-en-v1.5"
@@ -52,9 +52,28 @@ def quantize(vectors: np.ndarray) -> tuple[str, list[float]]:
     return base64.b64encode(q.tobytes()).decode(), [float(s) for s in scales]
 
 
+def public_glasses(glasses: list[Glass]) -> list[Glass]:
+    """Drop wholesale listings, which need a Rolf Glass trade login.
+
+    Glasses sold only wholesale are removed, and ``min_price_per_piece`` is
+    recomputed from retail sets so the budget filter matches what visitors pay.
+    """
+    out = []
+    for g in glasses:
+        retail = [o for o in g.options if o.channel != "wholesale"]
+        if retail:
+            min_price = min(o.price_per_piece for o in retail)
+            out.append(
+                g.model_copy(
+                    update={"options": retail, "min_price_per_piece": min_price}
+                )
+            )
+    return out
+
+
 def main() -> None:
-    """Embed the catalog and write ``worker/src/data/catalog.json``."""
-    glasses = load_glasses()
+    """Embed the public catalog and write ``worker/src/data/catalog.json``."""
+    glasses = public_glasses(load_glasses())
     print(f"Embedding {len(glasses)} glasses with {MODEL} ...")
     model = TextEmbedding(MODEL)
     vectors = np.array(

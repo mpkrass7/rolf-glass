@@ -39,6 +39,16 @@ function inches(n: number) {
 
 const money = (n: number) => `$${n % 1 === 0 ? n.toFixed(0) : n.toFixed(2)}`
 
+/**
+ * The listing a runner-up card links to. Wholesale 12-packs sit behind a trade
+ * login, so prefer the cheapest retail set (usually the set of 4, else the set of 2).
+ */
+function retailOption(options: BuyOption[]): BuyOption {
+  const retail = options.filter((o) => o.channel !== 'wholesale')
+  const pool = retail.length ? retail : options
+  return pool.reduce((a, b) => (a.price_per_piece <= b.price_per_piece ? a : b))
+}
+
 function packLabel(o: BuyOption) {
   if (o.pack_size === 1) return 'Single'
   if (o.pack_size >= 12) return `${o.pack_size}-pack`
@@ -342,18 +352,20 @@ function TopPick({ rec }: { rec: Recommendation }) {
 
 function RunnerUp({ rec }: { rec: Recommendation }) {
   const g = rec.glass
-  const cheapest = g.options.reduce((a, b) => (a.price_per_piece <= b.price_per_piece ? a : b))
+  const link = retailOption(g.options)
   return (
     <li className="runner">
-      <a className="runner-photo" href={cheapest.url} target="_blank" rel="noreferrer">
+      <a className="runner-photo" href={link.url} target="_blank" rel="noreferrer">
         {g.image_url && <img src={`${g.image_url}&width=500`} alt="" loading="lazy" />}
       </a>
       <h3>
-        <a href={cheapest.url} target="_blank" rel="noreferrer">
+        <a href={link.url} target="_blank" rel="noreferrer">
           {g.name}
         </a>
       </h3>
-      <p className="runner-price">From {money(g.min_price_per_piece)} a glass</p>
+      <p className="runner-price">
+        {money(link.price_per_piece)} a glass in a {packLabel(link).toLowerCase()}
+      </p>
       <p className="why">{rec.why}</p>
     </li>
   )
