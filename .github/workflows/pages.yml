@@ -30,6 +30,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
+      # Local installs may resolve through a private mirror; point CI at public npm.
+      - run: sed -i 's#"resolved": "https://[^/]*/#"resolved": "https://registry.npmjs.org/#' package-lock.json
       - run: npm ci
       - run: npm run build
         env:

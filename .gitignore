@@ -20,3 +20,6 @@ marshall_vision.md
 worker/node_modules/
 worker/.wrangler/
 worker/.dev.vars
+
+# Resolved against a private PyPI mirror; cloners resolve fresh from PyPI
+uv.lock
